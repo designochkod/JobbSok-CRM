@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Jobbsök – CRM</title>
+<style>
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #e5eaf3;
+  background: #111722;
+  font-size: 16px;
+  line-height: 1.5;
+  --panel: #1b2432;
+  --panel2: #222e3e;
+  --border: #3b4a60;
+  --muted: #aab6c8;
+  --orange: #60451b;
+  --orangeText: #ffe0a3;
+  --red: #572825;
+  --redText: #ffc1b8;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+.button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel2);
+  color: inherit;
+  padding: 0.55rem 0.8rem;
+}
+
+button:hover,
+.button:hover {
+  background: #304158;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #8bb8ff;
+  outline-offset: 2px;
+}
+
+header,
+main {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  background: transparent;
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+main {
+  padding-block: 1.25rem;
+}
+
+.toolbar,
+.filters,
+.actions,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.toolbar {
+  margin-bottom: 1rem;
+}
+
+.toolbar label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+select,
+input,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  padding: 0.55rem;
+  background: #131b27;
+  color: inherit;
+}
+
+#workspace {
+  min-width: 13rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stats {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+
+.stat {
+  padding: 0.45rem 0.7rem;
+  background: #131b27;
+  border-radius: 0.5rem;
+}
+
+.filters {
+  margin-bottom: 0.8rem;
+}
+
+.filters input,
+.filters select {
+  max-width: 15rem;
+}
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--panel);
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 850px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.7rem;
+  vertical-align: top;
+}
+
+th {
+  background: #222d3c;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid #344154;
+}
+
+tbody td {
+  border-bottom: 2rem solid var(--panel);
+  background-clip: padding-box;
+}
+
+th button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 700;
+}
+
+tbody tr:hover td {
+  background-color: #222d3c;
+}
+
+
+.follow-cell {
+  background: var(--orange);
+  color: var(--orangeText);
+  font-weight: 650;
+}
+
+.follow-cell.overdue {
+  background: var(--red);
+  color: var(--redText);
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 99px;
+  padding: 0.15rem 0.55rem;
+  background: #303e52;
+  font-size: 0.88rem;
+}
+
+.badge.due {
+  background: var(--orange);
+  color: var(--orangeText);
+}
+
+.badge.overdue {
+  background: var(--red);
+  color: var(--redText);
+}
+
+.small {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+a {
+  color: #9fc3ff;
+}
+
+.link {
+  overflow-wrap: anywhere;
+}
+
+dialog {
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  width: min(680px, calc(100% - 2rem));
+  max-height: 90vh;
+  padding: 0;
+  background: var(--panel);
+  color: inherit;
+  box-shadow: 0 18px 60px #0009;
+}
+
+dialog::backdrop {
+  background: #05080dcc;
+}
+
+.dialog-head,
+.dialog-foot {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.dialog-foot {
+  border: 0;
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+}
+
+.dialog-body {
+  padding: 1rem;
+  overflow: auto;
+  max-height: 68vh;
+}
+
+form.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-weight: 650;
+}
+
+textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.history {
+  padding-left: 1.2rem;
+}
+
+.history li {
+  margin: 0.5rem 0;
+}
+
+.danger {
+  color: #ffaaa0;
+}
+
+.primary {
+  background: #285ba7;
+  color: #fff;
+  border-color: #5485d0;
+}
+
+.primary:hover {
+  background: #356fc4;
+}
+
+.notice {
+  padding: 0.7rem 0.9rem;
+  border-left: 4px solid #e8ae4e;
+  background: #302617;
+  margin-bottom: 1rem;
+}
+
+[popover] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(24rem, 90vw);
+  height: 100dvh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  padding: 1.25rem;
+  background: var(--panel);
+  color: inherit;
+  box-shadow: -10px 0 35px #0008;
+}
+
+[popover]::backdrop {
+  background: #05080dcc;
+}
+
+.menu-content {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.menu-content button {
+  width: 100%;
+  text-align: left;
+}
+
+.menu-content h2 {
+  margin: 0.5rem 0;
+}
+
+.menu-divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  margin: 0.25rem 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@supports selector(&) {
+  .toolbar {
+    & label {
+      font-weight: 600;
+    }
+  }
+
+  .table-wrap {
+    & a {
+      color: #9fc3ff;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  header {
+    padding-block: 0.8rem;
+  }
+
+  main {
+    padding-block: 0.8rem;
+  }
+
+  form.grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field.full {
+    grid-column: auto;
+  }
+
+  .filters > * {
+    max-width: none !important;
+    width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jobbsök</h1>
+  <button id="menuBtn" type="button" popovertarget="mainMenu" aria-label="Öppna meny" aria-controls="mainMenu">Meny</button>
+</header>
+
+<div id="mainMenu" popover="auto" aria-label="Huvudmeny">
+  <div class="menu-content">
+    <button type="button" popovertarget="mainMenu">Stäng meny</button>
+    <h2>Jobb och data</h2>
+    <button id="newBtn" class="primary" type="button">Lägg till jobb</button>
+    <button id="backupBtn" type="button">Spara återställningspunkt</button>
+    <button id="restoreBtn" type="button">Återställ vald punkt</button>
+    <button id="exportBtn" type="button">Exportera JSON</button>
+    <button id="importBtn" type="button">Importera JSON</button>
+    <hr class="menu-divider">
+    <p class="small">Datamängder och återställningspunkter sparas lokalt i den här webbläsaren.</p>
+  </div>
+</div>
+
+<main>
+  <section class="panel">
+    <div class="toolbar">
+      <label for="workspace">Datamängd / återställningspunkt</label>
+      <select id="workspace" aria-label="Välj datamängd eller återställningspunkt"></select>
+      <button id="renameBtn" type="button">Byt namn</button>
+      <button id="deleteWorkspaceBtn" class="danger" type="button">Ta bort vald post</button>
+      <button id="newWorkspaceBtn" type="button">Ny datamängd</button>
+      <span class="small">Återställningspunkter visas märkta i listan.</span>
+    </div>
+    <div id="stats" class="stats" aria-live="polite"></div>
+  </section>
+
+  <div id="reminder" class="notice" hidden aria-live="polite"></div>
+
+  <section class="panel" aria-label="Sök och filtrera">
+    <div class="filters">
+      <input id="search" type="search" placeholder="Sök titel, arbetsgivare eller stad" aria-label="Sök titel, arbetsgivare eller stad">
+      <select id="statusFilter" aria-label="Filtrera på status"><option value="">Alla statusar</option></select>
+      <select id="followFilter" aria-label="Filtrera på uppföljning">
+        <option value="">Alla uppföljningar</option>
+        <option value="due">Aktuella eller försenade</option>
+        <option value="soon">Inom 5 arbetsdagar</option>
+        <option value="none">Ingen uppföljning aktuell</option>
+      </select>
+      <input id="employerFilter" type="search" placeholder="Filtrera arbetsgivare" aria-label="Filtrera arbetsgivare">
+      <input id="cityFilter" type="search" placeholder="Filtrera stad" aria-label="Filtrera stad">
+      <button id="clearFilters" type="button">Rensa filter</button>
+    </div>
+    <p class="small">Orange markering med text betyder att uppföljning är aktuell. Röd markering betyder att den är försenad. Svenska helgdagar räknas inte som arbetsdagar.</p>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <caption class="sr-only">Jobbansökningar i vald datamängd. Klicka på en rubrik för att sortera.</caption>
+      <thead><tr>
+        <th><button data-sort="title">Titel ↕</button></th>
+        <th><button data-sort="published">Publicerad ↕</button></th>
+        <th><button data-sort="applied">Ansökt ↕</button></th>
+        <th><button data-sort="status">Status ↕</button></th>
+        <th><button data-sort="contact">Kontaktperson ↕</button></th>
+        <th>Anteckning</th>
+        <th>Åtgärder</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p id="empty" class="small" hidden>Inga jobb matchar filtren. Lägg till en ansökan eller rensa filtren.</p>
+</main>
+
+<dialog id="jobDialog" aria-labelledby="jobDialogTitle">
+  <form id="jobForm">
+    <div class="dialog-head"><h2 id="jobDialogTitle">Lägg till jobb</h2><button type="button" data-close="jobDialog" aria-label="Stäng">Stäng</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="jobId">
+      <div class="grid">
+        <div class="field"><label for="title">Jobbtitel *</label><input id="title" required maxlength="180"></div>
+        <div class="field"><label for="employer">Arbetsgivare *</label><input id="employer" required maxlength="180"></div>
+        <div class="field"><label for="city">Stad</label><input id="city" maxlength="120"></div>
+        <div class="field"><label for="published">Publiceringsdatum</label><input id="published" type="date"></div>
+        <div class="field"><label for="applied">Ansökningsdatum</label><input id="applied" type="date"></div>
+        <div class="field"><label for="status">Ansökningsstatus</label><select id="status"></select></div>
+        <div class="field"><label for="contact">Kontaktperson</label><input id="contact" maxlength="160"></div>
+        <div class="field"><label for="email">E-post</label><input id="email" type="email" maxlength="254"></div>
+        <div class="field"><label for="url">Annonsens URL</label><input id="url" type="url" maxlength="1000" placeholder="https://"></div>
+        <div class="field"><label for="source">Var hittades jobbet?</label><input id="source" maxlength="160"></div>
+        <div class="field full"><label for="notes">Anteckningar</label><textarea id="notes" maxlength="5000"></textarea></div>
+      </div>
+      <p class="small">Föreslaget uppföljningsdatum är 10 arbetsdagar efter ansökningsdatumet. Du kan ändra det i uppföljningshistoriken.</p>
+    </div>
+    <div class="dialog-foot"><button type="button" data-close="jobDialog">Avbryt</button><button class="primary" type="submit">Spara</button></div>
+  </form>
+</dialog>
+
+<dialog id="detailDialog" aria-labelledby="detailTitle">
+  <div class="dialog-head"><h2 id="detailTitle">Jobbdetaljer</h2><button type="button" data-close="detailDialog" aria-label="Stäng">Stäng</button></div>
+  <div id="detailBody" class="dialog-body"></div>
+  <div class="dialog-foot"><button type="button" data-close="detailDialog">Stäng</button></div>
+</dialog>
+
+<dialog id="followDialog" aria-labelledby="followTitle">
+  <form id="followForm">
+    <div class="dialog-head"><h2 id="followTitle">Uppföljning</h2><button type="button" data-close="followDialog" aria-label="Stäng">Stäng</button></div>
+    <div class="dialog-body">
+      <input type="hidden" id="followJobId">
+      <p id="followSummary"></p>
+      <div class="field"><label for="followAction">Vad har gjorts?</label>
+        <select id="followAction">
+          <option>Mejlat + Inväntar återkoppling</option>
+          <option>Fick inte jobbet</option>
+          <option>Intervju bokad</option>
+          <option>Annat</option>
+        </select>
+      </div>
+      <div class="field"><label for="followDate">Datum för åtgärd</label><input id="followDate" type="date" required></div>
+      <div class="field"><label for="nextFollow">Nästa uppföljningsdatum (valfritt)</label><input id="nextFollow" type="date"></div>
+      <div class="field"><label for="followNote">Anteckning</label><textarea id="followNote" maxlength="2000"></textarea></div>
+      <h3>Historik</h3><ol id="history" class="history"></ol>
+    </div>
+    <div class="dialog-foot"><button type="button" data-close="followDialog">Stäng</button><button class="primary" type="submit">Spara uppföljning</button></div>
+  </form>
+</dialog>
+
+<input id="fileInput" type="file" accept="application/json,.json" multiple hidden>
+
+<script>
+"use strict";
+
+const DB_NAME="JobbsokCRM";
+const DB_VERSION=1;
+const STATUSES=["Utkast","Skickad","Intervju","Erbjudande","Avslag","Avslutad"];
+const $=id=>document.getElementById(id);
+const state={db:null,workspace:"",jobs:[],workspaces:[],sort:"applied",direction:-1};
+const openRequest=indexedDB.open(DB_NAME,DB_VERSION);
+
+openRequest.onupgradeneeded=()=>{
+  const db=openRequest.result;
+  if(!db.objectStoreNames.contains("workspaces"))db.createObjectStore("workspaces",{keyPath:"id"});
+  if(!db.objectStoreNames.contains("jobs"))db.createObjectStore("jobs",{keyPath:"id"});
+};
+openRequest.onsuccess=async()=>{
+  state.db=openRequest.result;
+  await ensureWorkspace();
+  await loadWorkspaces();
+};
+openRequest.onerror=()=>alert("Databasen kunde inte öppnas. Kontrollera att webbläsaren tillåter lokal lagring.");
+
+function transaction(store,mode="readonly"){return state.db.transaction(store,mode).objectStore(store)}
+function requestValue(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function getAll(store){return requestValue(transaction(store).getAll())}
+function put(store,value){return requestValue(transaction(store,"readwrite").put(value))}
+function remove(store,key){return requestValue(transaction(store,"readwrite").delete(key))}
+function uuid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+function today(){return new Date().toISOString().slice(0,10)}
+function dateObj(value){return value?new Date(value+"T12:00:00"):null}
+function fmt(value){return value?new Intl.DateTimeFormat("sv-SE").format(dateObj(value)):"—"}
+function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeURL(value){try{const u=new URL(value);return["http:","https:"].includes(u.protocol)?u.href:""}catch{return""}}
+function setOptions(select,items,includeAll=false){select.innerHTML=(includeAll?'<option value="">Alla statusar</option>':"")+items.map(x=>`<option>${escapeHTML(x)}</option>`).join("")}
+setOptions($("status"),STATUSES);
+setOptions($("statusFilter"),STATUSES,true);
+
+async function ensureWorkspace(){
+  const items=await getAll("workspaces");
+  if(!items.length){const id=uuid();await put("workspaces",{id,name:"Mina ansökningar",createdAt:new Date().toISOString(),kind:"data"});state.workspace=id}
+  else state.workspace=items.find(x=>x.kind!=="backup")?.id||items[0].id
+}
+async function loadWorkspaces(){
+  state.workspaces=(await getAll("workspaces")).sort((a,b)=>a.name.localeCompare(b.name,"sv"));
+  $("workspace").innerHTML=state.workspaces.map(w=>`<option value="${escapeHTML(w.id)}">${w.kind==="backup"?"ÅTERSTÄLLNINGSPUNKT · ":""}${escapeHTML(w.name)}</option>`).join("");
+  if(!state.workspaces.some(w=>w.id===state.workspace))state.workspace=state.workspaces.find(x=>x.kind!=="backup")?.id||state.workspaces[0]?.id||"";
+  $("workspace").value=state.workspace;
+  const selected=getWorkspace(state.workspace);
+  $("restoreBtn").disabled=selected?.kind!=="backup";
+  $("newBtn").disabled=selected?.kind==="backup";
+  await loadJobs()
+}
+async function loadJobs(){state.jobs=(await getAll("jobs")).filter(j=>j.workspaceId===state.workspace);render()}
+function getWorkspace(id){return state.workspaces.find(w=>w.id===id)}
+function isBackup(){return getWorkspace(state.workspace)?.kind==="backup"}
+
+function easterSunday(year){
+  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  return new Date(year,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1,12)
+}
+function nthWeekday(year,month,weekday,nth){const d=new Date(year,month,1,12);return new Date(year,month,1+((weekday-d.getDay()+7)%7)+7*(nth-1),12)}
+function lastWeekday(year,month,weekday){const d=new Date(year,month+1,0,12);return new Date(year,month+1,0-((d.getDay()-weekday+7)%7),12)}
+function keyDate(d){return d.toISOString().slice(0,10)}
+function swedishHolidays(year){
+  const fixed=[`${year}-01-01`,`${year}-01-06`,`${year}-05-01`,`${year}-06-06`,`${year}-12-25`,`${year}-12-26`];
+  const easter=easterSunday(year),plus=n=>{const d=new Date(easter);d.setDate(d.getDate()+n);return keyDate(d)};
+  const midsummerEve=nthWeekday(year,5,5,3),allSaints=lastWeekday(year,9,6);
+  return new Set([...fixed,plus(-2),plus(1),plus(39),keyDate(midsummerEve),keyDate(new Date(midsummerEve.getFullYear(),midsummerEve.getMonth(),midsummerEve.getDate()+1,12)),keyDate(allSaints)])
+}
+function addBusinessDays(value,count){
+  if(!value)return"";
+  const d=dateObj(value);let added=0;
+  while(added<count){d.setDate(d.getDate()+1);const day=d.getDay();if(day!==0&&day!==6&&!swedishHolidays(d.getFullYear()).has(keyDate(d)))added++}
+  return keyDate(d)
+}
+function dueDate(job){return job.followUpDate||addBusinessDays(job.applied,10)}
+function dueState(job){
+  if(!job.applied||["Avslag","Avslutad","Erbjudande"].includes(job.status))return"none";
+  const due=dueDate(job);if(!due)return"none";
+  if(due<=today())return"due";
+  return due<=addBusinessDays(today(),5)?"soon":"future"
+}
+function render(){
+  const query=$("search").value.trim().toLocaleLowerCase("sv"),employer=$("employerFilter").value.trim().toLocaleLowerCase("sv"),city=$("cityFilter").value.trim().toLocaleLowerCase("sv"),status=$("statusFilter").value,follow=$("followFilter").value;
+  const jobs=state.jobs.filter(j=>{
+    const hay=[j.title,j.employer,j.city].join(" ").toLocaleLowerCase("sv"),ds=dueState(j);
+    return(!query||hay.includes(query))&&(!employer||(j.employer||"").toLocaleLowerCase("sv").includes(employer))&&(!city||(j.city||"").toLocaleLowerCase("sv").includes(city))&&(!status||j.status===status)&&(!follow||(follow==="due"?ds==="due":follow==="soon"?ds==="soon":follow==="none"?ds==="none":true))
+  }).sort((a,b)=>String(a[state.sort]||"").localeCompare(String(b[state.sort]||""),"sv")*state.direction);
+  $("rows").innerHTML=jobs.map(j=>{
+    const due=dueDate(j),ds=dueState(j),followLabel=ds==="due"?(due<today()?"Försenad":"Dags för uppföljning"):ds==="soon"?"Snart aktuell":"Planerad";
+    return `<tr>
+      <td><strong>${escapeHTML(j.title)}</strong><br><span class="small">${escapeHTML(j.employer)}</span><br><span class="small">${escapeHTML(j.city)}</span></td>
+      <td>${fmt(j.published)}</td>
+      <td class="${ds==="due"?"follow-cell "+(due<today()?"overdue":""):""}">${fmt(j.applied)}${ds==="due"?`<br><button type="button" class="follow-open" data-id="${escapeHTML(j.id)}" aria-label="Registrera uppföljning för ${escapeHTML(j.title)}">⚠ ${followLabel}</button>`:""}</td>
+      <td><span class="badge">${escapeHTML(j.status||"Utkast")}</span><br><span class="small">Uppföljning: ${fmt(due)}${ds==="soon"?" · Snart":""}</span></td>
+      <td>${escapeHTML(j.contact||"—")}<br>${j.email?`<a href="mailto:${escapeHTML(j.email)}">${escapeHTML(j.email)}</a>`:""}</td>
+      <td>${escapeHTML(j.notes||"—")}</td>
+      <td><div class="row-actions"><button type="button" data-detail="${escapeHTML(j.id)}">Detaljer</button><button type="button" data-edit="${escapeHTML(j.id)}">Redigera</button><button type="button" data-history="${escapeHTML(j.id)}">Historik</button><button type="button" data-delete="${escapeHTML(j.id)}" class="danger">Ta bort</button></div></td>
+    </tr>`
+  }).join("");
+  $("empty").hidden=jobs.length>0;
+  const dueCount=state.jobs.filter(j=>dueState(j)==="due").length,soonCount=state.jobs.filter(j=>dueState(j)==="soon").length;
+  $("stats").innerHTML=`<span class="stat">Totalt: ${state.jobs.length}</span><span class="stat">Uppföljning aktuell/försenad: ${dueCount}</span><span class="stat">Snart aktuell: ${soonCount}</span>`;
+  const reminder=$("reminder");reminder.hidden=!dueCount&&!soonCount;
+  reminder.textContent=dueCount?`${dueCount} ansökan${dueCount===1?" behöver":"or behöver"} uppföljning. Använd filtret “Aktuella eller försenade”.`:`${soonCount} uppföljning${soonCount===1?" blir":"ar blir"} aktuell inom 5 arbetsdagar.`
+}
+function resetForm(){$("jobForm").reset();$("jobId").value="";$("status").value="Utkast";$("jobDialogTitle").textContent="Lägg till jobb"}
+function editJob(job){
+  if(isBackup())return;
+  resetForm();$("jobDialogTitle").textContent=job?"Redigera jobb":"Lägg till jobb";
+  if(job)for(const key of ["id","title","employer","city","published","applied","status","contact","email","url","source","notes"])$(key==="id"?"jobId":key).value=job[key]||"";
+  $("jobDialog").showModal();$("title").focus()
+}
+function duplicateOf(data,exceptId=""){return state.jobs.find(j=>j.id!==exceptId&&(j.title||"").trim().toLowerCase()===(data.title||"").trim().toLowerCase()&&(j.employer||"").trim().toLowerCase()===(data.employer||"").trim().toLowerCase())}
+$("jobForm").addEventListener("submit",async e=>{
+  e.preventDefault();const id=$("jobId").value,data={workspaceId:state.workspace};
+  for(const key of ["title","employer","city","published","applied","status","contact","email","url","source","notes"])data[key]=$(key).value.trim();
+  if(data.url&&!safeURL(data.url)){alert("Ange en giltig HTTP- eller HTTPS-länk.");return}
+  const duplicate=duplicateOf(data,id);
+  if(duplicate&&!confirm(`En liknande ansökan finns redan: “${duplicate.title}” hos ${duplicate.employer}. Spara ändå?`))return;
+  const old=state.jobs.find(j=>j.id===id),job={...old,...data,id:id||uuid(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),history:old?.history||[],followUpDate:old?.followUpDate||""};
+  await put("jobs",job);$("jobDialog").close();await loadJobs()
+});
+$("newBtn").onclick=()=>{$("mainMenu").hidePopover?.();editJob(null)};
+$("workspace").addEventListener("change",async e=>{state.workspace=e.target.value;await loadWorkspaces()});
+$("newWorkspaceBtn").onclick=async()=>{
+  const name=prompt("Namn på ny datamängd:");if(!name?.trim())return;
+  const id=uuid();await put("workspaces",{id,name:name.trim(),createdAt:new Date().toISOString(),kind:"data"});state.workspace=id;await loadWorkspaces()
+};
+$("renameBtn").onclick=async()=>{
+  const ws=getWorkspace(state.workspace);if(!ws)return;
+  const name=prompt("Nytt namn:",ws.name);if(name?.trim()){await put("workspaces",{...ws,name:name.trim()});await loadWorkspaces()}
+};
+$("deleteWorkspaceBtn").onclick=async()=>{
+  const ws=getWorkspace(state.workspace);if(!ws)return;
+  const jobs=(await getAll("jobs")).filter(j=>j.workspaceId===ws.id);
+  if(!confirm(`Ta bort “${ws.name}”${ws.kind==="backup"?"":" och dess jobb"}? Detta går inte att ångra.`))return;
+  for(const job of jobs)await remove("jobs",job.id);
+  await remove("workspaces",ws.id);state.workspace="";await ensureWorkspace();await loadWorkspaces()
+};
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).close()));
+document.querySelectorAll("[data-sort]").forEach(b=>b.addEventListener("click",()=>{const sort=b.dataset.sort;state.direction=state.sort===sort?-state.direction:1;state.sort=sort;render()}));
+for(const id of ["search","statusFilter","followFilter","employerFilter","cityFilter"])$(id).addEventListener("input",render);
+$("clearFilters").onclick=()=>{for(const id of ["search","statusFilter","followFilter","employerFilter","cityFilter"])$(id).value="";render();$("search").focus()};
+$("rows").addEventListener("click",async e=>{
+  const id=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete,hist=e.target.closest("[data-history]")?.dataset.history,follow=e.target.closest(".follow-open")?.dataset.id,detail=e.target.closest("[data-detail]")?.dataset.detail;
+  if(id)editJob(state.jobs.find(j=>j.id===id));
+  if(hist||follow)openFollow(hist||follow);
+  if(detail)showDetails(state.jobs.find(j=>j.id===detail));
+  if(del&&!isBackup()){const job=state.jobs.find(j=>j.id===del);if(job&&confirm(`Ta bort “${job.title}” hos ${job.employer}?`)){await remove("jobs",del);await loadJobs()}}
+});
+function showDetails(j){
+  if(!j)return;
+  const url=safeURL(j.url);
+  $("detailBody").innerHTML=`<dl>
+    <dt><strong>Arbetsgivare</strong></dt><dd>${escapeHTML(j.employer||"—")}</dd>
+    <dt><strong>Stad</strong></dt><dd>${escapeHTML(j.city||"—")}</dd>
+    <dt><strong>E-post</strong></dt><dd>${j.email?`<a href="mailto:${escapeHTML(j.email)}">${escapeHTML(j.email)}</a>`:"—"}</dd>
+    <dt><strong>Annons</strong></dt><dd>${url?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Öppna annons</a>`:"—"}</dd>
+    <dt><strong>Källa</strong></dt><dd>${escapeHTML(j.source||"—")}</dd>
+    <dt><strong>Uppföljningsdatum</strong></dt><dd>${fmt(dueDate(j))}</dd>
+    <dt><strong>Historik</strong></dt><dd>${(j.history||[]).length?j.history.map(h=>`${fmt(h.date)} — ${escapeHTML(h.action)}${h.nextDate?` (nästa: ${fmt(h.nextDate)})`:""}`).join("<br>"):"Ingen historik"}</dd>
+  </dl>`;
+  $("detailTitle").textContent=j.title;$("detailDialog").showModal()
+}
+function openFollow(id){
+  const job=state.jobs.find(j=>j.id===id);if(!job)return;
+  $("followJobId").value=id;$("followSummary").textContent=`${job.title} — ${job.employer}. Föreslaget datum: ${fmt(dueDate(job))}.`;
+  $("followDate").value=today();$("nextFollow").value="";$("followNote").value="";
+  $("history").innerHTML=(job.history||[]).length?job.history.map(h=>`<li><strong>${fmt(h.date)}:</strong> ${escapeHTML(h.action)}${h.nextDate?` · Nästa uppföljning: ${fmt(h.nextDate)}`:""}${h.note?`<br>${escapeHTML(h.note)}`:""}</li>`).join(""):"<li>Ingen uppföljningshistorik ännu.</li>";
+  $("followDialog").showModal();$("followAction").focus()
+}
+$("followForm").addEventListener("submit",async e=>{
+  e.preventDefault();const id=$("followJobId").value,job=state.jobs.find(j=>j.id===id);if(!job)return;
+  const action=$("followAction").value;job.history=[...(job.history||[]),{date:$("followDate").value,action,nextDate:$("nextFollow").value,note:$("followNote").value.trim()}];
+  job.followUpDate=$("nextFollow").value||"";
+  if(action==="Fick inte jobbet")job.status="Avslag";
+  if(action==="Intervju bokad")job.status="Intervju";
+  if(action==="Mejlat + Inväntar återkoppling"&&job.status==="Utkast")job.status="Skickad";
+  job.updatedAt=new Date().toISOString();await put("jobs",job);$("followDialog").close();await loadJobs()
+});
+
+async function createBackup(workspaceId){
+  const ws=getWorkspace(workspaceId);if(!ws)return;
+  const id=uuid();await put("workspaces",{id,name:`${ws.name} — sparad ${new Date().toLocaleString("sv-SE")}`,kind:"backup",createdAt:new Date().toISOString(),sourceId:ws.id,sourceName:ws.name});
+  const jobs=(await getAll("jobs")).filter(j=>j.workspaceId===workspaceId);
+  for(const j of jobs)await put("jobs",{...j,id:uuid(),workspaceId:id})
+}
+async function saveBackup(){
+  if(isBackup()){alert("Välj en vanlig datamängd innan du sparar en återställningspunkt.");return}
+  if(!getWorkspace(state.workspace))return;
+  await createBackup(state.workspace);await loadWorkspaces();
+  alert("Återställningspunkten har sparats. Välj den i listan och använd “Återställ vald punkt” när du vill återgå till den.")
+}
+async function restoreBackup(){
+  const backup=getWorkspace(state.workspace);
+  if(!backup||backup.kind!=="backup"){alert("Välj en återställningspunkt i listan först.");return}
+  const destination=getWorkspace(backup.sourceId)||getWorkspace(state.workspaces.find(w=>w.kind!=="backup")?.id);
+  if(!destination){alert("Det finns ingen datamängd att återställa till.");return}
+  if(!confirm(`Ersätt innehållet i “${destination.name}” med den valda återställningspunkten? Befintligt innehåll sparas först som en ny återställningspunkt.`))return;
+  await createBackup(destination.id);
+  const all=await getAll("jobs"),backupJobs=all.filter(j=>j.workspaceId===backup.id),oldJobs=all.filter(j=>j.workspaceId===destination.id);
+  for(const j of oldJobs)await remove("jobs",j.id);
+  for(const j of backupJobs)await put("jobs",{...j,id:uuid(),workspaceId:destination.id});
+  state.workspace=destination.id;await loadWorkspaces();
+  alert("Datamängden har återställts. Den tidigare versionen finns kvar som återställningspunkt.")
+}
+$("backupBtn").onclick=saveBackup;
+$("restoreBtn").onclick=restoreBackup;
+
+function exportWorkspace(workspaceId){
+  const ws=getWorkspace(workspaceId),jobs=state.jobs.filter(j=>j.workspaceId===workspaceId);
+  const payload={app:"JobbsokCRM",version:1,exportedAt:new Date().toISOString(),workspace:{id:workspaceId,name:ws?.name||"Jobbsök"},jobs};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=`jobbsok-${(ws?.name||"data").replace(/[^a-z0-9åäö_-]+/gi,"-").toLowerCase()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$("exportBtn").onclick=()=>{$("mainMenu").hidePopover?.();exportWorkspace(state.workspace)};
+$("importBtn").onclick=()=>{$("mainMenu").hidePopover?.();$("fileInput").click()};
+$("fileInput").addEventListener("change",async e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  const parsed=[];
+  try{
+    for(const file of files){
+      const data=JSON.parse(await file.text()),list=Array.isArray(data)?data:data.jobs;
+      if(!Array.isArray(list))throw new Error(`${file.name}: JSON måste innehålla en jobb-array.`);
+      parsed.push({name:(data.workspace?.name||file.name.replace(/\.json$/i,"")).trim(),jobs:list.map((j,i)=>validateJob(j,i,file.name))})
+    }
+  }catch(err){alert(`Import avbruten: ${err.message}`);e.target.value="";return}
+  const choice=prompt("Välj importläge:\n1 = Ersätt vald datamängd (en fil krävs; automatisk återställningspunkt skapas)\n2 = Importera varje fil som egen datamängd\n3 = Slå ihop alla filer i en ny datamängd\nAvbryt = ingen ändring","1");
+  if(choice==="1"){
+    if(parsed.length!==1){alert("Ersättningsläge kräver exakt en JSON-fil. Välj läge 2 eller 3 för flera filer.");e.target.value="";return}
+    if(isBackup()){alert("Välj en vanlig datamängd innan du importerar och ersätter.");e.target.value="";return}
+    const target=getWorkspace(state.workspace);
+    if(!target||!confirm(`Ersätt “${target.name}” med innehållet från filen? En återställningspunkt sparas automatiskt först.`)){e.target.value="";return}
+    await createBackup(target.id);
+    const old=(await getAll("jobs")).filter(j=>j.workspaceId===target.id);
+    for(const j of old)await remove("jobs",j.id);
+    for(const job of parsed[0].jobs)await put("jobs",{...job,id:uuid(),workspaceId:target.id,createdAt:new Date().toISOString(),history:Array.isArray(job.history)?job.history:[]});
+    await loadWorkspaces();alert("Importen ersatte datamängden. Den tidigare versionen finns kvar som återställningspunkt.")
+  }else if(choice==="2"){
+    for(const item of parsed){const id=uuid();await put("workspaces",{id,name:uniqueWorkspaceName(item.name),createdAt:new Date().toISOString(),kind:"data"});for(const job of item.jobs)await put("jobs",{...job,id:uuid(),workspaceId:id,createdAt:new Date().toISOString(),history:Array.isArray(job.history)?job.history:[]});state.workspace=id}
+    await loadWorkspaces()
+  }else if(choice==="3"){
+    const id=uuid();await put("workspaces",{id,name:uniqueWorkspaceName("Importerad samling"),createdAt:new Date().toISOString(),kind:"data"});
+    for(const item of parsed)for(const job of item.jobs)await put("jobs",{...job,id:uuid(),workspaceId:id,createdAt:new Date().toISOString(),history:Array.isArray(job.history)?job.history:[]});
+    state.workspace=id;await loadWorkspaces()
+  }
+  e.target.value=""
+});
+function uniqueWorkspaceName(name){return name||"Importerad datamängd"}
+function validateJob(j,index,file){
+  if(!j||typeof j!=="object"||Array.isArray(j))throw new Error(`${file}: post ${index+1} är inte ett objekt.`);
+  for(const k of ["title","employer","city","status","contact","email","url","source","notes","followUpDate"])if(j[k]!==undefined&&typeof j[k]!=="string")throw new Error(`${file}: fältet ${k} måste vara text.`);
+  if(!j.title?.trim()||!j.employer?.trim())throw new Error(`${file}: post ${index+1} saknar jobbtitel eller arbetsgivare.`);
+  for(const k of ["published","applied","followUpDate"])if(j[k]&&!/^\d{4}-\d{2}-\d{2}$/.test(j[k]))throw new Error(`${file}: ogiltigt datum i ${k}.`);
+  if(j.email&&j.email.length>254)throw new Error(`${file}: e-postadressen är för lång.`);
+  if(j.url&&!safeURL(j.url))throw new Error(`${file}: URL måste använda HTTP eller HTTPS.`);
+  const out=Object.fromEntries(["title","employer","city","published","applied","status","contact","email","url","source","notes","followUpDate"].map(k=>[k,typeof j[k]==="string"?j[k].slice(0,k==="notes"?5000:1000):""]));
+  if(j.history!==undefined&&!Array.isArray(j.history))throw new Error(`${file}: historik måste vara en lista.`);
+  out.history=(j.history||[]).map(h=>{
+    if(!h||typeof h!=="object"||typeof h.action!=="string"||typeof h.date!=="string")throw new Error(`${file}: historikpost har ogiltigt format.`);
+    return{date:h.date,action:h.action.slice(0,200),nextDate:typeof h.nextDate==="string"?h.nextDate:"",note:typeof h.note==="string"?h.note.slice(0,2000):""}
+  });
+  return out
+}
+</script>
+</body>
+</html>
